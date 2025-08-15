@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FitShop Assistant — ผู้ช่วยขายอุปกรณ์ออกกำลังกาย</title>
+  <meta name="description" content="เว็บผู้ช่วยขายสินค้าออกกำลังกาย พร้อมค้นหา กรอง ตะกร้า และแชตช่วยเลือกสินค้า" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext x='50%25' y='55%25' font-size='48' text-anchor='middle'%3E💪%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root{
+      --bg: #0b0c10;
+      --panel: #111318;
+      --muted: #a3aab7;
+      --text: #e9edf3;
+      --accent: #6ee7b7;
+      --accent-2:#60a5fa;
+      --danger:#ef4444;
+      --ok:#22c55e;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+      --radius: 14px;
+    }
+    :root[data-theme="light"]{
+      --bg:#f6f7fb;
+      --panel:#ffffff;
+      --muted:#4b5563;
+      --text:#0b1020;
+      --accent:#0ea5e9;
+      --accent-2:#10b981;
+      --shadow: 0 10px 24px rgba(2,8,23,.08);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", "Noto Sans", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(96,165,250,.12), transparent 60%) , var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(1.2) blur(10px);
+      background: color-mix(in oklab, var(--bg) 80%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--muted) 20%, transparent);
+    }
+    .bar{
+      max-width:1200px; margin:auto; padding:12px 16px; display:flex; align-items:center; gap:12px;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px;}
+    .brand .logo{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#000; font-size:22px; box-shadow: var(--shadow)}
+    .spacer{flex:1}
+    .icon-btn{
+      display:inline-grid; place-items:center; width:42px; height:42px; border-radius:12px; border:1px solid color-mix(in oklab, var(--muted) 20%, transparent);
+      background:var(--panel); box-shadow: var(--shadow); cursor:pointer; transition:.2s transform ease;
+    }
+    .icon-btn:hover{transform:translateY(-1px)}
+    .count-badge{position:absolute; margin-left:22px; margin-top:-30px; background:var(--danger); color:white; font-size:12px; padding:1px 6px; border-radius:999px}
+
+    .hero{max-width:1200px; margin:28px auto 0; padding:0 16px 8px}
+    .hero-card{
+      border:1px solid color-mix(in oklab, var(--muted) 24%, transparent);
+      border-radius: calc(var(--radius) + 4px);
+      background:
+        radial-gradient(1000px 400px at 100% -10%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 60%),
+        var(--panel);
+      box-shadow: var(--shadow);
+      padding:22px;
+      display:grid; grid-template-columns: 1.2fr .8fr; gap:18px;
+    }
+    .hero h1{margin:0 0 6px; font-size:clamp(20px, 3.4vw, 30px)}
+    .hero p{margin:0; color:var(--muted)}
+    .hero .search{
+      display:flex; gap:10px; margin-top:16px
+    }
+    input[type="search"], select, input[type="number"], input[type="text"]{
+      width:100%; padding:12px 14px; border-radius:12px; border:1px solid color-mix(in oklab, var(--muted) 20%, transparent); background:transparent; color:var(--text); outline:none;
+    }
+    .btn{
+      padding:12px 16px; border-radius:12px; border:none; background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#001; font-weight:700; cursor:pointer; box-shadow: var(--shadow)
+    }
+
+    .filters{
+      display:flex; flex-wrap:wrap; gap:10px; margin-top:10px
+    }
+    .chip{
+      border:1px dashed color-mix(in oklab, var(--muted) 30%, transparent); padding:8px 10px; border-radius:999px; font-size:13px; color:var(--muted)
+    }
+
+    .grid{
+      max-width:1200px; margin:18px auto; padding:0 16px 40px;
+      display:grid; gap:16px; grid-template-columns: 260px 1fr;
+    }
+    aside{
+      position:sticky; top:84px; align-self:start;
+      background:var(--panel); border:1px solid color-mix(in oklab, var(--muted) 20%, transparent); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding:14px;
+    }
+    aside h3{margin:4px 0 6px}
+    .range{display:flex; gap:8px; align-items:center}
+    .range input{flex:1}
+
+    .products{
+      display:grid; grid-template-columns: repeat( auto-fill, minmax(220px, 1fr) ); gap:16px
+    }
+    .card{
+      background:var(--panel); border:1px solid color-mix(in oklab, var(--muted) 20%, transparent); border-radius:var(--radius); overflow:hidden; display:grid
+    }
+    .card .img{
+      aspect-ratio: 4/3; background:#0d1117; display:grid; place-items:center; overflow:hidden
+    }
+    .card img{width:100%; height:100%; object-fit:cover}
+    .card .body{padding:12px; display:grid; gap:8px}
+    .price{font-weight:800}
+    .tag{font-size:12px; color:var(--muted)}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:8px}
+    .qty{display:flex; align-items:center; gap:4px}
+    .qty input{width:64px; text-align:center}
+
+    .empty{padding:24px; border:1px dashed color-mix(in oklab, var(--muted) 30%, transparent); border-radius:var(--radius); text-align:center; color:var(--muted)}
+
+    /* Drawer: cart & chat */
+    .drawer{
+      position: fixed; inset: 0 0 0 auto; width:min(460px, 100%); translate: 100% 0; transition: .28s translate ease;
+      background:var(--panel); border-left:1px solid color-mix(in oklab, var(--muted) 20%, transparent); box-shadow: var(--shadow); z-index:60; display:flex; flex-direction:column
+    }
+    .drawer.open{translate: 0 0}
+    .drawer header{position:sticky; top:0; background:transparent; border:0}
+    .drawer .body{padding:12px; overflow:auto; display:flex; flex-direction:column; gap:12px}
+    .drawer .footer{padding:12px; border-top:1px solid color-mix(in oklab, var(--muted) 20%, transparent)}
+
+    .cart-item{display:grid; grid-template-columns:56px 1fr auto; gap:10px; align-items:center; border:1px solid color-mix(in oklab, var(--muted) 20%, transparent); border-radius:12px; padding:8px}
+    .cart-item img{width:56px; height:56px; object-fit:cover; border-radius:8px}
+    .danger{color:var(--danger); background:transparent; border:none; cursor:pointer}
+
+    /* Chat */
+    .chat-stream{display:flex; flex-direction:column; gap:10px}
+    .bubble{padding:10px 12px; border-radius:14px; max-width:88%}
+    .bot{background: color-mix(in oklab, var(--accent) 18%, #0000); border:1px solid color-mix(in oklab, var(--accent) 40%, transparent)}
+    .me{background: color-mix(in oklab, var(--accent-2) 18%, #0000); margin-left:auto; border:1px solid color-mix(in oklab, var(--accent-2) 40%, transparent)}
+    .chatbar{display:flex; gap:8px; padding-top:6px}
+    .chatbar input{flex:1}
+
+    /* Responsive */
+    @media (max-width: 860px){
+      .hero-card{grid-template-columns:1fr}
+      .grid{grid-template-columns: 1fr}
+      aside{position:relative; top:auto}
+    }
+  </style>
+</head>
+<body>
+  <header role="banner" aria-label="Top bar">
+    <div class="bar">
+      <div class="brand" aria-label="FitShop Assistant">
+        <div class="logo" aria-hidden="true">💪</div>
+        <div>FitShop <span style="color:var(--muted); font-weight:500">Assistant</span></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="icon-btn" id="themeBtn" title="สลับโหมดแสง/มืด" aria-label="Toggle theme">🌓</button>
+
+      <div style="position:relative">
+        <button class="icon-btn" id="chatBtn" title="เปิดผู้ช่วยแนะนำสินค้า" aria-label="Chat assistant">🤖</button>
+      </div>
+
+      <div style="position:relative">
+        <button class="icon-btn" id="cartBtn" title="ตะกร้าสินค้า" aria-label="Open cart">🛒</button>
+        <span class="count-badge" id="cartCount" aria-live="polite" hidden>0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="ค้นหาสินค้า">
+      <div class="hero-card">
+        <div>
+          <h1>หาอุปกรณ์ออกกำลังกายที่ “ใช่” สำหรับคุณ</h1>
+          <p>พิมพ์ค้นหา เลือกหมวดหมู่ ตั้งงบ แล้วกดเพิ่มลงตะกร้าได้ทันที — หรือถามผู้ช่วย 🤖 ให้ช่วยเลือกได้เลย</p>
+
+          <div class="search" role="search">
+            <input id="q" type="search" placeholder="ค้นหา: ดัมเบล เสื่อโยคะ ลู่วิ่ง ฯลฯ" aria-label="ค้นหาสินค้า" />
+            <select id="sort" aria-label="เรียงลำดับ">
+              <option value="popular">เรียงโดยแนะนำ</option>
+              <option value="price-asc">ราคาต่ำไปสูง</option>
+              <option value="price-desc">ราคาสูงไปต่ำ</option>
+              <option value="name-asc">ชื่อสินค้า A–Z</option>
+            </select>
+            <button class="btn" id="applyBtn" aria-label="ใช้ตัวกรอง">ค้นหา</button>
+          </div>
+
+          <div class="filters" aria-label="ตัวกรองด่วน">
+            <span class="chip">จัดส่งภายใน 24 ชม.*</span>
+            <span class="chip">ผ่อน 0% นาน 6 เดือน*</span>
+            <span class="chip">รับประกัน 1 ปี*</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="empty">
+            💡 <b>Tip:</b> ถ้าไม่แน่ใจ เริ่มพิมพ์ว่า “อยากลดน้ำหนัก งบ 3,000 พื้นที่ห้องเล็ก” ในช่องแชต เพื่อขอคำแนะนำแบบส่วนตัวได้เลย
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="แคตตาล็อกและตัวกรอง">
+      <aside aria-label="ตัวกรองสินค้า">
+        <h3>ตัวกรอง</h3>
+        <label>หมวดหมู่
+          <select id="cat">
+            <option value="all">ทั้งหมด</option>
+            <option>เวทเทรนนิ่ง</option>
+            <option>คาร์ดิโอ</option>
+            <option>โยคะ/พิลาทิส</option>
+            <option>ฟิตเนสที่บ้าน</option>
+            <option>เสริมทักษะกีฬา</option>
+          </select>
+        </label>
+
+        <div style="height:10px"></div>
+
+        <label>แบรนด์
+          <select id="brand">
+            <option value="all">ทั้งหมด</option>
+            <option>FlexPro</option>
+            <option>CardioMax</option>
+            <option>ZenMat</option>
+            <option>CoreX</option>
+            <option>AirBand</option>
+            <option>SpinWave</option>
+          </select>
+        </label>
+
+        <div style="height:10px"></div>
+
+        <label>ช่วงราคา (บาท)</label>
+        <div class="range">
+          <input id="minPrice" type="number" inputmode="numeric" placeholder="ต่ำสุด" min="0" step="100">
+          <span style="color:var(--muted)">—</span>
+          <input id="maxPrice" type="number" inputmode="numeric" placeholder="สูงสุด" min="0" step="100">
+        </div>
+
+        <div style="height:10px"></div>
+
+        <label>
+          <input type="checkbox" id="inStock" /> มีสินค้า
+        </label>
+
+        <div style="height:10px"></div>
+        <button class="btn" id="filterBtn" style="width:100%">ใช้ตัวกรอง</button>
+      </aside>
+
+      <div>
+        <div id="productGrid" class="products" aria-live="polite"></div>
+        <div id="emptyState" class="empty" hidden>ไม่พบสินค้าที่ตรงเงื่อนไข ลองปรับตัวกรองหรือถามผู้ช่วย 🤖</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Drawer: CART -->
+  <section id="cartDrawer" class="drawer" role="dialog" aria-label="ตะกร้าสินค้า" aria-modal="true" aria-hidden="true">
+    <header class="bar" style="padding:10px 12px">
+      <div class="brand"><div class="logo" style="font-size:18px">🛒</div> ตะกร้า</div>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="toggleCart(false)" aria-label="ปิดตะกร้า">✖️</button>
+    </header>
+    <div class="body" id="cartItems"></div>
+    <div class="footer">
+      <div class="row">
+        <div>
+          <div style="color:var(--muted); font-size:13px">ยอดรวม</div>
+          <div id="cartTotal" class="price">฿0</div>
+        </div>
+        <button class="btn" onclick="fakeCheckout()">ชำระเงิน</button>
+      </div>
+      <div style="color:var(--muted); font-size:12px; margin-top:6px">*ตัวอย่างเดโม่ ไม่มีการเรียกเก็บเงินจริง</div>
+    </div>
+  </section>
+
+  <!-- Drawer: CHAT -->
+  <section id="chatDrawer" class="drawer" role="dialog" aria-label="ผู้ช่วยแนะนำสินค้า" aria-modal="true" aria-hidden="true">
+    <header class="bar" style="padding:10px 12px">
+      <div class="brand"><div class="logo" style="font-size:18px">🤖</div> ผู้ช่วยแนะนำสินค้า</div>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="toggleChat(false)" aria-label="ปิดผู้ช่วย">✖️</button>
+    </header>
+    <div class="body">
+      <div id="chat" class="chat-stream" aria-live="polite"></div>
+      <div class="chatbar">
+        <input id="chatInput" type="text" placeholder="พิมพ์เป้าหมาย งบ และพื้นที่ เช่น 'ลดน้ำหนัก งบ 3000 ห้องเล็ก'" aria-label="พิมพ์ข้อความถึงผู้ช่วย">
+        <button class="btn" id="sendBtn">ส่ง</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ---------- Data (ปรับแก้ได้ตามต้องการ) ----------
+    const PRODUCTS = [
+      {
+        id:"db-5kg", name:"ดัมเบลปรับน้ำหนัก 5–25 กก.", brand:"FlexPro", category:"เวทเทรนนิ่ง",
+        price:3490, rating:4.8, stock:12, tags:["เวท","บ้าน","กะทัดรัด"],
+        img:"https://images.unsplash.com/photo-1596357395104-5c0f1a6c3d1b?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"kettlebell-12", name:"เคตเทิลเบล 12 กก. เคลือบยาง", brand:"CoreX", category:"เวทเทรนนิ่ง",
+        price:1790, rating:4.7, stock:8, tags:["HIIT","ฟังก์ชันแนล"],
+        img:"https://images.unsplash.com/photo-1599059814795-6a585b46a52e?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"yoga-mat", name:"เสื่อโยคะหนา 8 มม. กันลื่น", brand:"ZenMat", category:"โยคะ/พิลาทิส",
+        price:890, rating:4.6, stock:40, tags:["กันลื่น","พกพา"],
+        img:"https://images.unsplash.com/photo-1518617840859-acd542e13d52?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"tread-lite", name:"ลู่วิ่งพับได้ รุ่น Lite", brand:"CardioMax", category:"คาร์ดิโอ",
+        price:11990, rating:4.5, stock:4, tags:["เงียบ","พับเก็บ"],
+        img:"https://images.unsplash.com/photo-1594737626072-90fbf8f22b83?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"bike-spin", name:"จักรยานสปินนิ่ง SpinWave S1", brand:"SpinWave", category:"คาร์ดิโอ",
+        price:8990, rating:4.6, stock:6, tags:["คาร์ดิโอ","ปรับแรงต้าน"],
+        img:"https://images.unsplash.com/photo-1554284126-aa88f22d8b74?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"bands-set", name:"ยางยืดแรงต้าน 5 ระดับ", brand:"AirBand", category:"ฟิตเนสที่บ้าน",
+        price:490, rating:4.4, stock:60, tags:["พกพา","กายภาพ"],
+        img:"https://images.unsplash.com/photo-1599050751766-0b6f3f3f1f5b?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"foam-roller", name:"โฟมโรลเลอร์ รีคัฟเวอรี 45 ซม.", brand:"CoreX", category:"ฟิตเนสที่บ้าน",
+        price:690, rating:4.5, stock:25, tags:["ยืดเหยียด","ฟื้นฟู"],
+        img:"https://images.unsplash.com/photo-1617957743090-8c584ee5cf3f?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"agility-ladder", name:"บันไดซ้อมความคล่องตัว", brand:"CoreX", category:"เสริมทักษะกีฬา",
+        price:590, rating:4.2, stock:18, tags:["ฟุตบอล","บาส","สปีด"],
+        img:"https://images.unsplash.com/photo-1607968565040-29ea0fd07b23?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"smart-rope", name:"เชือกกระโดดนับรอบอัจฉริยะ", brand:"CardioMax", category:"คาร์ดิโอ",
+        price:1290, rating:4.3, stock:20, tags:["เผาผลาญ","HIIT"],
+        img:"https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1200&auto=format&fit=crop"
+      },
+      {
+        id:"pullup-bar", name:"บาร์ดึงข้อแบบเกี่ยวประตู", brand:"FlexPro", category:"เวทเทรนนิ่ง",
+        price:1290, rating:4.1, stock:14, tags:["บ้าน","ประหยัดพื้นที่"],
+        img:"https://images.unsplash.com/photo-1597074866923-3f0a7dcefe7e?q=80&w=1200&auto=format&fit=crop"
+      }
+    ];
+
+    // ---------- State ----------
+    const $ = (q, el=document) => el.querySelector(q);
+    const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+    const byId = id => document.getElementById(id);
+    let cart = JSON.parse(localStorage.getItem('cart')||'[]');
+    let theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = theme;
+
+    // ---------- UI Init ----------
+    const productGrid = byId('productGrid');
+    const emptyState  = byId('emptyState');
+    const cartBtn     = byId('cartBtn');
+    const chatBtn     = byId('chatBtn');
+    const cartDrawer  = byId('cartDrawer');
+    const chatDrawer  = byId('chatDrawer');
+    const cartCount   = byId('cartCount');
+    const sortSel     = byId('sort');
+
+    byId('applyBtn').addEventListener('click', applyFilters);
+    byId('filterBtn').addEventListener('click', applyFilters);
+    byId('q').addEventListener('keydown', e=> e.key==='Enter' && applyFilters());
+    byId('themeBtn').addEventListener('click', ()=>{
+      theme = theme==='light'?'dark':'light';
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem('theme', theme);
+    });
+
+    cartBtn.addEventListener('click', ()=>toggleCart(true));
+    chatBtn.addEventListener('click', ()=>toggleChat(true));
+
+    function toggleCart(show){
+      cartDrawer.classList.toggle('open', show);
+      cartDrawer.setAttribute('aria-hidden', String(!show));
+      renderCart();
+    }
+    function toggleChat(show){
+      chatDrawer.classList.toggle('open', show);
+      chatDrawer.setAttribute('aria-hidden', String(!show));
+      if(show && !$('#chat .bubble')) bootChat();
+    }
+
+    // ---------- Catalog Render ----------
+    function formatBaht(n){ return '฿' + n.toLocaleString('th-TH'); }
+
+    function productCard(p){
+      const disabled = p.stock<=0;
+      return `
+      <article class="card" aria-label="${p.name}">
+        <div class="img" aria-hidden="true">
+          <img src="${p.img}" alt="${p.name}" loading="lazy" />
+        </div>
+        <div class="body">
+          <div>
+            <div class="tag">${p.brand} · ${p.category} · ⭐️ ${p.rating}</div>
+            <h4 style="margin:6px 0 2px">${p.name}</h4>
+            <div class="price">${formatBaht(p.price)}</div>
+          </div>
+          <div class="row">
+            <div class="qty">
+              <label for="qty-${p.id}" class="sr-only">จำนวน</label>
+              <input id="qty-${p.id}" type="number" min="1" value="1" />
+            </div>
+            <button class="btn" ${disabled?'disabled':''}
+              onclick="addToCart('${p.id}', parseInt(byId('qty-${p.id}').value||'1'))">
+              ${disabled?'หมดชั่วคราว':'เพิ่มลงตะกร้า'}
+            </button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderProducts(list){
+      productGrid.innerHTML = list.map(productCard).join('');
+      emptyState.hidden = list.length>0;
+    }
+
+    function sortList(list, mode){
+      const L = [...list];
+      if(mode==='price-asc') L.sort((a,b)=>a.price-b.price);
+      else if(mode==='price-desc') L.sort((a,b)=>b.price-a.price);
+      else if(mode==='name-asc') L.sort((a,b)=>a.name.localeCompare(b.name,'th'));
+      else L.sort((a,b)=>b.rating-a.rating); // popular (by rating)
+      return L;
+    }
+
+    function applyFilters(){
+      const q = byId('q').value.trim().toLowerCase();
+      const cat = byId('cat').value;
+      const brand = byId('brand').value;
+      const min = parseInt(byId('minPrice').value||'0'); const max = parseInt(byId('maxPrice').value||'9999999');
+      const inStock = byId('inStock').checked;
+      let list = PRODUCTS.filter(p=>{
+        const okQ = !q || [p.name,p.brand,p.category,(p.tags||[]).join(' ')].join(' ').toLowerCase().includes(q);
+        const okC = cat==='all' || p.category===cat;
+        const okB = brand==='all' || p.brand===brand;
+        const okP = p.price>=min && p.price<=max;
+        const okS = !inStock || p.stock>0;
+        return okQ && okC && okB && okP && okS;
+      });
+      list = sortList(list, sortSel.value);
+      renderProducts(list);
+    }
+
+    // ---------- Cart ----------
+    function addToCart(id, qty=1){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return;
+      const item = cart.find(x=>x.id===id);
+      if(item) item.qty += qty; else cart.push({id, qty});
+      persistCart();
+      flash(`เพิ่ม “${p.name}” ลงตะกร้าแล้ว`);
+    }
+
+    function removeFromCart(id){
+      cart = cart.filter(x=>x.id!==id);
+      persistCart();
+    }
+
+    function updateQty(id, qty){
+      const it = cart.find(x=>x.id===id);
+      if(!it) return;
+      it.qty = Math.max(1, qty||1);
+      persistCart();
+    }
+
+    function persistCart(){
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+      updateCartBadge();
+    }
+
+    function renderCart(){
+      const list = cart.map(it=>{
+        const p = PRODUCTS.find(x=>x.id===it.id); if(!p) return '';
+        return `
+        <div class="cart-item" aria-label="${p.name}">
+          <img src="${p.img}" alt="">
+          <div>
+            <div style="font-weight:700">${p.name}</div>
+            <div class="tag">${p.brand} · ${formatBaht(p.price)} × 
+              <input type="number" min="1" value="${it.qty}" style="width:64px"
+                onchange="updateQty('${p.id}', parseInt(this.value||'1'))" />
+            </div>
+          </div>
+          <button class="danger" title="ลบ" onclick="removeFromCart('${p.id}')">🗑️</button>
+        </div>`;
+      }).join('');
+
+      const total = cart.reduce((s,it)=>{
+        const p = PRODUCTS.find(x=>x.id===it.id); return s + (p?p.price*it.qty:0);
+      },0);
+
+      byId('cartItems').innerHTML = list || `<div class="empty">ตะกร้าของคุณยังว่างอยู่</div>`;
+      byId('cartTotal').textContent = formatBaht(total);
+    }
+
+    function updateCartBadge(){
+      const count = cart.reduce((s,x)=>s+x.qty,0);
+      cartCount.hidden = count<=0;
+      cartCount.textContent = count;
+    }
+
+    function fakeCheckout(){
+      if(cart.length===0){ flash('ยังไม่มีสินค้าในตะกร้า'); return; }
+      alert('ขอบคุณค่ะ! (เดโม่) ระบบยังไม่รองรับการชำระเงินจริง');
+    }
+
+    // ---------- Chat Assistant (rule-based) ----------
+    const chat = byId('chat');
+    const chatInput = byId('chatInput');
+    byId('sendBtn').addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', e=>{ if(e.key==='Enter') sendMessage(); });
+
+    function bootChat(){
+      say("สวัสดีค่ะ! ฉันคือผู้ช่วยเลือกอุปกรณ์ 🧠\nพิมพ์เป้าหมาย (เช่น ลดน้ำหนัก/เพิ่มกล้าม/ยืดเหยียด), งบประมาณ และพื้นที่ (ห้องเล็ก/ห้องกว้าง/มีระเบียง) แล้วฉันจะคัดให้ เช่น: 'ลดน้ำหนัก งบ 3000 ห้องเล็ก'");
+    }
+
+    function sendMessage(){
+      const t = chatInput.value.trim(); if(!t) return;
+      bubble(t, 'me'); chatInput.value='';
+      const params = parseIntent(t);
+      const recs = recommend(params);
+      const lines = [];
+      lines.push(summary(params));
+      if(recs.length){
+        lines.push('ฉันแนะนำ:');
+        recs.slice(0,4).forEach((p,i)=>{
+          lines.push(`${i+1}. ${p.name} — ${formatBaht(p.price)} (${p.category}/${p.brand})`);
+        });
+        lines.push('กด “เพิ่มลงตะกร้า” ได้จากหน้าหลักเลยค่ะ');
+      }else{
+        lines.push('ยังไม่เจอที่ตรงมาก ลองเพิ่มงบหรือพิมพ์เป้าหมายให้ชัดเจนขึ้นได้นะคะ');
+      }
+      say(lines.join('\n'));
+    }
+
+    function bubble(text, who='bot'){
+      const b = document.createElement('div');
+      b.className = `bubble ${who==='me' ? 'me':'bot'}`;
+      b.textContent = text;
+      chat.appendChild(b);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    const say = (t)=> bubble(t,'bot');
+
+    function parseIntent(t){
+      t = t.toLowerCase();
+      const goal = /ลดน้ำหนัก|เพิ่มกล้าม|ยืด|ฟื้นฟู|คาร์ดิโอ|HIIT/i.test(t) ? (t.match(/ลดน้ำหนัก|เพิ่มกล้าม|ยืด|ฟื้นฟู|คาร์ดิโอ|hiit/i)||[''])[0].toLowerCase() : '';
+      const budgetMatch = t.match(/งบ *(\d{3,6})/);
+      const budget = budgetMatch ? parseInt(budgetMatch[1]) : null;
+      let space = 'ทั่วไป';
+      if(/ห้องเล็ก|คอนโด|พื้นที่น้อย/.test(t)) space='เล็ก';
+      else if(/ห้องกว้าง|บ้านเดี่ยว|พื้นที่มาก|มีห้องฟิตเนส/.test(t)) space='กว้าง';
+      else if(/ระเบียง|outdoor|กลางแจ้ง/.test(t)) space='กลางแจ้ง';
+      return {goal, budget, space};
+    }
+
+    function recommend({goal, budget, space}){
+      let list = [...PRODUCTS];
+
+      // Filter by goal
+      if(goal.includes('ลดน้ำหนัก') || goal.includes('คาร์ดิโอ') || goal.includes('hiit')){
+        list = list.filter(p => ['คาร์ดิโอ','ฟิตเนสที่บ้าน','เวทเทรนนิ่ง'].includes(p.category));
+      }
+      if(goal.includes('เพิ่มกล้าม')){
+        list = list.filter(p => p.category==='เวทเทรนนิ่ง' || p.id==='bands-set');
+      }
+      if(goal.includes('ยืด') || goal.includes('ฟื้นฟู')){
+        list = list.filter(p => ['โยคะ/พิลาทิส','ฟิตเนสที่บ้าน'].includes(p.category));
+      }
+
+      // Space constraints
+      if(space==='เล็ก'){
+        list = list.filter(p => p.price<=15000 && !/ลู่วิ่ง/.test(p.name) || /พับ/.test(p.name));
+        list = list.filter(p => !/จักรยานสปินนิ่ง/.test(p.name)); // ตัดของชิ้นใหญ่
+      }
+      if(space==='กลางแจ้ง'){
+        // outdoor friendly
+        list = list.filter(p => !/เสื่อโยคะ/.test(p.name)); // กันสกปรก
+      }
+
+      // Budget
+      if(budget!=null){
+        list = list.filter(p => p.price <= budget);
+        if(list.length===0){
+          // ถ้างบต่ำมาก แนะนำชุดพื้นฐาน
+          list = PRODUCTS.filter(p=> p.id==='bands-set' || p.id==='yoga-mat' || p.id==='smart-rope');
+          list = list.filter(p=> p.price <= Math.max(budget, 500));
+        }
+      }
+
+      // Ranking: heuristic
+      list.sort((a,b)=>{
+        let sa = a.rating*100 - a.price/100 + (a.tags?.includes('พกพา')?5:0);
+        let sb = b.rating*100 - b.price/100 + (b.tags?.includes('พกพา')?5:0);
+        return sb - sa;
+      });
+
+      return list.slice(0, 6);
+    }
+
+    function summary({goal, budget, space}){
+      const g = goal ? `เป้าหมาย: ${goal}` : 'เป้าหมาย: (ยังไม่ระบุ)';
+      const b = `งบประมาณ: ${budget? formatBaht(budget): 'ไม่กำหนด'}`;
+      const s = `พื้นที่: ${space}`;
+      return `สรุปเงื่อนไข ➜ ${g} · ${b} · ${s}`;
+    }
+
+    // ---------- UX helpers ----------
+    function flash(msg){
+      const n = document.createElement('div');
+      n.textContent = msg;
+      n.style.cssText = `
+        position:fixed; left:50%; top:14px; transform:translateX(-50%);
+        background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#001; padding:10px 14px;
+        border-radius:999px; font-weight:800; box-shadow:var(--shadow); z-index:80
+      `;
+      document.body.appendChild(n);
+      setTimeout(()=>n.remove(), 1800);
+      updateCartBadge();
+    }
+
+    // ---------- Boot ----------
+    applyFilters();
+    persistCart();
+  </script>
+
+  <!-- a11y helper -->
+  <style>
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0}
+  </style>
+</body>
+</html>
